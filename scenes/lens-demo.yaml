@@ -1,0 +1,153 @@
+viewport:
+  width: 960
+  height: 640
+  fit: contain
+  align: center
+
+camera:
+  position:
+    x: 0
+    y: 0
+    z: 12
+  target:
+    x: 0
+    y: 0
+    z: 0
+
+lights:
+  - type: ambient
+    intensity: 0.9
+  - type: directional
+    position:
+      x: 6
+      y: 10
+      z: 8
+    intensity: 1.0
+
+objects:
+  - id: scene-root
+    context: canvas
+    type: group
+    render: false
+    children:
+      - id: bg
+        context: canvas
+        type: rectangle
+        position:
+          x: 0
+          y: 0
+        size:
+          width: 960
+          height: 640
+        style:
+          fillStyle: "#0F172A"
+
+      - id: title
+        context: canvas
+        type: text
+        position:
+          x: 480
+          y: 36
+        anchor: center
+        properties:
+          text: "Converging Lens"
+        style:
+          fillStyle: "#F8FAFC"
+          fontSize: 22
+          fontWeight: "bold"
+
+      - id: lens-component
+        from:
+          path: ../components/waves-optics.yaml
+          name: lens
+        bindings:
+          focalLength: 3.5
+
+      - id: f-length-label
+        context: canvas
+        type: text
+        position:
+          x: 16
+          y: 72
+        properties:
+          text: "FOCAL LENGTH"
+        style:
+          fillStyle: "#94A3B8"
+          fontSize: 11
+          fontWeight: "bold"
+
+      - id: f-decrease-btn
+        context: canvas
+        type: rectangle
+        position:
+          x: 16
+          y: 84
+        size:
+          width: 40
+          height: 24
+        style:
+          fillStyle: "#1E293B"
+          strokeStyle: "#334155"
+          lineWidth: 1
+        callbacks:
+          onClick: "decreaseF"
+        actions:
+          decreaseF:
+            stateMutations:
+              - path: "vm.lens.focalLength"
+                operation: "add_clamped"
+                value: -0.5
+                min: 1.5
+                max: 6.0
+
+      - id: f-decrease-label
+        context: canvas
+        type: text
+        position:
+          x: 36
+          y: 101
+        anchor: center
+        properties:
+          text: "–"
+        style:
+          fillStyle: "#FFFFFF"
+          fontSize: 14
+          fontWeight: "bold"
+
+      - id: f-increase-btn
+        context: canvas
+        type: rectangle
+        position:
+          x: 60
+          y: 84
+        size:
+          width: 40
+          height: 24
+        style:
+          fillStyle: "#1E293B"
+          strokeStyle: "#334155"
+          lineWidth: 1
+        callbacks:
+          onClick: "increaseF"
+        actions:
+          increaseF:
+            stateMutations:
+              - path: "vm.lens.focalLength"
+                operation: "add_clamped"
+                value: 0.5
+                min: 1.5
+                max: 6.0
+
+      - id: f-increase-label
+        context: canvas
+        type: text
+        position:
+          x: 80
+          y: 101
+        anchor: center
+        properties:
+          text: "+"
+        style:
+          fillStyle: "#FFFFFF"
+          fontSize: 14
+          fontWeight: "bold"

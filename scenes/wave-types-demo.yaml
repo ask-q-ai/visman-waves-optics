@@ -1,0 +1,105 @@
+viewport:
+  width: 960
+  height: 640
+  fit: contain
+  align: center
+
+initial_vm_state:
+  sound:
+    phase: 0
+
+camera:
+  position:
+    x: 0
+    y: 0
+    z: 14
+  target:
+    x: 0
+    y: 0
+    z: 0
+
+lights:
+  - type: ambient
+    intensity: 0.9
+  - type: directional
+    position:
+      x: 6
+      y: 10
+      z: 8
+    intensity: 1.0
+
+objects:
+  - id: scene-root
+    context: canvas
+    type: group
+    render: false
+    children:
+      - id: bg
+        context: canvas
+        type: rectangle
+        position:
+          x: 0
+          y: 0
+        size:
+          width: 960
+          height: 640
+        style:
+          fillStyle: "#0F172A"
+
+      - id: title
+        context: canvas
+        type: text
+        position:
+          x: 480
+          y: 36
+        anchor: center
+        properties:
+          text: "Wave Types: Sound & Light"
+        style:
+          fillStyle: "#F8FAFC"
+          fontSize: 22
+          fontWeight: "bold"
+
+      - id: sound-label
+        context: canvas
+        type: text
+        position:
+          x: 240
+          y: 90
+        anchor: center
+        properties:
+          text: "Sound Wave"
+        style:
+          fillStyle: "#93C5FD"
+          fontSize: 14
+          fontWeight: "bold"
+
+      - id: sound-component
+        from:
+          path: ../components/waves-optics.yaml
+          name: sound_wave
+        bindings:
+          frequency: 2
+          wavelength: 3.5
+          sourceColor: "#3B82F6"
+
+      - id: reflection-label
+        context: canvas
+        type: text
+        position:
+          x: 720
+          y: 90
+        anchor: center
+        properties:
+          text: "Light Reflection"
+        style:
+          fillStyle: "#FCD34D"
+          fontSize: 14
+          fontWeight: "bold"
+
+      - id: reflection-component
+        from:
+          path: ../components/waves-optics.yaml
+          name: light_reflection
+        bindings:
+          incidentAngle: 40

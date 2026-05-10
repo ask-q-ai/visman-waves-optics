@@ -1,0 +1,297 @@
+components:
+  sound_wave:
+    context: threejs
+    type: group
+    position:
+      x: 0
+      y: 0
+      z: 0
+    children:
+      - id: sound-source
+        context: threejs
+        type: sphere
+        position:
+          x: -4
+          y: 0
+          z: 0
+        size:
+          radius: 0.3
+        material:
+          color: "{{ sourceColor }}"
+          roughness: 0.4
+          metalness: 0.3
+      - id: sound-ring-0
+        context: threejs
+        type: torus
+        position:
+          x: "{{ -4 + ((@vm.sound.phase ?? 0) % 1.0) * {{ wavelength }} }}"
+          y: 0
+          z: 0
+        size:
+          radius: "{{ ((@vm.sound.phase ?? 0) % 1.0) * {{ wavelength }} * 0.5 }}"
+          tube: 0.06
+        material:
+          color: "#60A5FA"
+          transparent: true
+          opacity: "{{ 1.0 - ((@vm.sound.phase ?? 0) % 1.0) }}"
+      - id: sound-ring-1
+        context: threejs
+        type: torus
+        position:
+          x: "{{ -4 + (((@vm.sound.phase ?? 0) + 0.33) % 1.0) * {{ wavelength }} }}"
+          y: 0
+          z: 0
+        size:
+          radius: "{{ (((@vm.sound.phase ?? 0) + 0.33) % 1.0) * {{ wavelength }} * 0.5 }}"
+          tube: 0.06
+        material:
+          color: "#60A5FA"
+          transparent: true
+          opacity: "{{ 1.0 - (((@vm.sound.phase ?? 0) + 0.33) % 1.0) }}"
+      - id: sound-ring-2
+        context: threejs
+        type: torus
+        position:
+          x: "{{ -4 + (((@vm.sound.phase ?? 0) + 0.66) % 1.0) * {{ wavelength }} }}"
+          y: 0
+          z: 0
+        size:
+          radius: "{{ (((@vm.sound.phase ?? 0) + 0.66) % 1.0) * {{ wavelength }} * 0.5 }}"
+          tube: 0.06
+        material:
+          color: "#60A5FA"
+          transparent: true
+          opacity: "{{ 1.0 - (((@vm.sound.phase ?? 0) + 0.66) % 1.0) }}"
+      - id: sound-freq-label
+        context: canvas
+        type: text
+        position:
+          x: 480
+          y: 60
+        properties:
+          text: "{{ 'Frequency: ' + {{ frequency }} + ' Hz' }}"
+        style:
+          fillStyle: "#93C5FD"
+          fontSize: 13
+          fontWeight: "bold"
+      - id: sound-driver
+        context: canvas
+        type: rectangle
+        render: false
+        position:
+          x: -9999
+          y: -9999
+        size:
+          width: 1
+          height: 1
+        callbacks:
+          onInterval:
+            seconds: 0.05
+            action: "tickSound"
+        actions:
+          tickSound:
+            stateMutations:
+              - path: "vm.sound.phase"
+                operation: "set"
+                value: "{{ ((@vm.sound.phase ?? 0) + ({{ frequency }} * 0.05)) % 1.0 }}"
+
+  light_reflection:
+    context: threejs
+    type: group
+    position:
+      x: 0
+      y: 0
+      z: 0
+    children:
+      - id: mirror-surface
+        context: threejs
+        type: box
+        position:
+          x: 0
+          y: 0
+          z: 0
+        size:
+          width: 0.15
+          height: 4.0
+          depth: 0.5
+        material:
+          color: "#94A3B8"
+          metalness: 0.9
+          roughness: 0.1
+      - id: incident-ray
+        context: threejs
+        type: cylinder
+        position:
+          x: "{{ -Math.cos({{ incidentAngle }} * Math.PI / 180) * 2.0 }}"
+          y: "{{ Math.sin({{ incidentAngle }} * Math.PI / 180) * 2.0 }}"
+          z: 0
+        rotation:
+          x: 0
+          y: 0
+          z: "{{ (90 - {{ incidentAngle }}) * Math.PI / 180 }}"
+        size:
+          radiusTop: 0.04
+          radiusBottom: 0.04
+          height: 4.0
+        material:
+          color: "#FBBF24"
+          roughness: 0.2
+          metalness: 0.1
+      - id: reflected-ray
+        context: threejs
+        type: cylinder
+        position:
+          x: "{{ -Math.cos({{ incidentAngle }} * Math.PI / 180) * 2.0 }}"
+          y: "{{ -Math.sin({{ incidentAngle }} * Math.PI / 180) * 2.0 }}"
+          z: 0
+        rotation:
+          x: 0
+          y: 0
+          z: "{{ -(90 - {{ incidentAngle }}) * Math.PI / 180 }}"
+        size:
+          radiusTop: 0.04
+          radiusBottom: 0.04
+          height: 4.0
+        material:
+          color: "#F87171"
+          roughness: 0.2
+          metalness: 0.1
+      - id: normal-line
+        context: threejs
+        type: cylinder
+        position:
+          x: 0
+          y: 0
+          z: 0
+        rotation:
+          x: 0
+          y: 0
+          z: 0
+        size:
+          radiusTop: 0.02
+          radiusBottom: 0.02
+          height: 5.0
+        material:
+          color: "#64748B"
+          transparent: true
+          opacity: 0.5
+      - id: angle-label
+        context: canvas
+        type: text
+        position:
+          x: 480
+          y: 60
+        properties:
+          text: "{{ 'Angle of incidence: ' + {{ incidentAngle }} + '°' }}"
+        style:
+          fillStyle: "#FCD34D"
+          fontSize: 13
+          fontWeight: "bold"
+
+  lens:
+    context: threejs
+    type: group
+    position:
+      x: 0
+      y: 0
+      z: 0
+    children:
+      - id: lens-body
+        context: threejs
+        type: cylinder
+        position:
+          x: 0
+          y: 0
+          z: 0
+        rotation:
+          x: 1.5708
+          y: 0
+          z: 0
+        size:
+          radiusTop: 1.8
+          radiusBottom: 1.8
+          height: 0.2
+        material:
+          color: "#BAE6FD"
+          transparent: true
+          opacity: 0.45
+          roughness: 0.1
+          metalness: 0.05
+      - id: focal-marker
+        context: threejs
+        type: sphere
+        position:
+          x: "{{ {{ focalLength }} }}"
+          y: 0
+          z: 0
+        size:
+          radius: 0.18
+        material:
+          color: "#F97316"
+          roughness: 0.3
+      - id: ray-0
+        context: threejs
+        type: cylinder
+        position:
+          x: "{{ {{ focalLength }} / 2 }}"
+          y: 1.2
+          z: 0
+        rotation:
+          x: 0
+          y: 0
+          z: "{{ Math.atan2(1.2, {{ focalLength }}) }}"
+        size:
+          radiusTop: 0.04
+          radiusBottom: 0.04
+          height: "{{ Math.sqrt({{ focalLength }} * {{ focalLength }} + 1.44) }}"
+        material:
+          color: "#4ADE80"
+          roughness: 0.2
+      - id: ray-1
+        context: threejs
+        type: cylinder
+        position:
+          x: "{{ {{ focalLength }} / 2 }}"
+          y: 0
+          z: 0
+        rotation:
+          x: 0
+          y: 0
+          z: 0
+        size:
+          radiusTop: 0.04
+          radiusBottom: 0.04
+          height: "{{ {{ focalLength }} }}"
+        material:
+          color: "#4ADE80"
+          roughness: 0.2
+      - id: ray-2
+        context: threejs
+        type: cylinder
+        position:
+          x: "{{ {{ focalLength }} / 2 }}"
+          y: -1.2
+          z: 0
+        rotation:
+          x: 0
+          y: 0
+          z: "{{ -Math.atan2(1.2, {{ focalLength }}) }}"
+        size:
+          radiusTop: 0.04
+          radiusBottom: 0.04
+          height: "{{ Math.sqrt({{ focalLength }} * {{ focalLength }} + 1.44) }}"
+        material:
+          color: "#4ADE80"
+          roughness: 0.2
+      - id: focal-label
+        context: canvas
+        type: text
+        position:
+          x: 480
+          y: 60
+        properties:
+          text: "{{ 'Focal length: f = ' + {{ focalLength }} + ' u' }}"
+        style:
+          fillStyle: "#FB923C"
+          fontSize: 13
+          fontWeight: "bold"

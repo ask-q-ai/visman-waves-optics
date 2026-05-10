@@ -1,0 +1,16 @@
+{
+  "version": "2",
+  "kind": "visman",
+  "id": "visman-waves-optics",
+  "name": "VisMan Waves & Optics",
+  "description": "Reusable physics demonstration components — sound wave, light reflection, and converging lens.",
+  "category": "visman-components",
+  "author": "ask-q-ai",
+  "tags": ["visman", "threejs", "components", "physics", "waves", "optics", "education", "q-visman-physics"],
+  "entry": { "path": "components/waves-optics.yaml", "type": "visman-components" },
+  "sources": [
+    { "path": "components/waves-optics.yaml", "type": "visman-components" },
+    { "path": "scenes/wave-types-demo.yaml", "type": "visman-scene" },
+    { "path": "scenes/lens-demo.yaml", "type": "visman-scene" }
+  ]
+}
